@@ -1,0 +1,10 @@
+{
+  "description": "Aplikasi mobile berbahasa Indonesia dengan tampilan rapi dan profesional, mempertahankan fitur serta halaman untuk memudahkan pengguna mengakses layanan yang tersedia.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

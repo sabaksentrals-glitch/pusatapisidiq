@@ -1,0 +1,134 @@
+const REQUEST_URL = 'https://ssp-api.propellerads.com/v5/adv/';
+
+class PropellerApi {
+
+  constructor(token) {
+    this.token = token;
+  }
+
+  async getCampaigns() {
+    let {ok, result} = await this.apiRequest('campaigns', 'GET');
+    if (ok) {
+      result = result.result.map(item => {
+        item.id = Number(item.id);
+        item.status = this.#getStatusById(item.status);
+        return item;
+      });
+    }
+    return {ok, result};
+  }
+
+  async getCampaign(campaignId) {
+    let {ok, result} = await this.apiRequest('campaigns/' + campaignId, 'GET');
+    if (ok) {
+      result.id = Number(result.id);
+      result.status = this.#getStatusById(result.status);
+    }
+    return {ok, result};
+  }
+
+  async getBalance() {
+    return await this.apiRequest('balance', 'GET');
+  }
+
+  /**
+   * @param {Array} campaignIds
+   */
+  async campaignsPlay(campaignIds) {
+    let action = 'campaigns/play';
+    let body = {campaign_ids: campaignIds};
+    return await this.apiRequest(action, 'PUT', body);
+  }
+
+  /**
+   * @param {Array} campaignIds
+   */
+  async campaignsStop(campaignIds) {
+    let action = 'campaigns/stop';
+    let body = {campaign_ids: campaignIds};
+    return await this.apiRequest(action, 'PUT', body);
+  }
+
+  async updateCampaign(campaignId, body) {
+    let action = 'campaigns/' + campaignId;
+    return await this.apiRequest(action, 'PATCH', body);
+  }
+
+  async updateCampaignUrl(campaignId, url) {
+    let action = 'campaigns/' + campaignId + '/url/';
+    return await this.apiRequest(action, 'PUT', {url});
+  }
+
+  async getCampaignRate(campaignId) {
+    let action = 'campaigns/' + campaignId + '/rates/';
+    let {ok, result} = await this.apiRequest(action, 'GET');
+    if (ok) {
+      result = result.result;
+    }
+    return {ok, result};
+  }
+
+  async setCampaignRate(campaignId, amount, countries) {
+    let action = 'campaigns/' + campaignId + '/rates/';
+    let body = {rates: [{amount, countries}]};
+    let {ok, result} = await this.apiRequest(action, 'PUT', body);
+    if (ok) {
+      result = result.result;
+    }
+    return {ok, result};
+  }
+
+  async getStatistics(params) {
+    let action = 'statistics';
+    let stringParams = Object.keys(params).reduce((result, it) => result + it + '=' + params[it] + '&', '?');
+    let {ok, result} = await this.apiRequest(action + stringParams, 'GET');
+    return {ok, result};
+  }
+
+  #getStatusById(statusId) {
+    switch (statusId) {
+      case 1:
+        return 'Draft';
+      case 2:
+        return 'Moderation pending';
+      case 3:
+        return 'Rejected';
+      case 4:
+        return 'Ready';
+      case 5:
+        return 'Test run';
+      case 6:
+        return 'Working';
+      case 7:
+        return 'Paused';
+      case 8:
+        return 'Stopped';
+      case 9:
+        return 'Completed';
+      default:
+        return statusId
+    }
+  }
+
+  async apiRequest(action, method, body) {
+    let result = await fetch(REQUEST_URL + action, {
+      method: method,
+      headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + this.token},
+      body: JSON.stringify(body)
+    });
+    try {
+      result = await result.json();
+    } catch (e) {
+      console.error(new Date().toLocaleString(), 'api propeller ' + action + ' error:', e.message);
+      return {ok: false, errorMessage: e.message};
+    }
+    // console.info(new Date().toLocaleString(), 'api propeller ' + action, result);
+    if (result.message) {
+      return {ok: true, result: result.message, errorMessage: result.errors};
+    }
+    return {ok: !Boolean(result.errors), result};
+  }
+
+}
+
+module.exports = PropellerApi;

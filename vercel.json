@@ -1,0 +1,7 @@
+{
+  "installCommand": "npm install --omit=dev --no-audit --no-fund",
+  "crons": [
+    { "path": "/api/cron/tarik-harian", "schedule": "0 * * * *" },
+    { "path": "/api/cron/cek-otomatis", "schedule": "* * * * *" }
+  ]
+}

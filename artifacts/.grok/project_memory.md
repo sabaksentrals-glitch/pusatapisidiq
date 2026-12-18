@@ -1,0 +1,3 @@
+- Saved layout rules PDF to artifacts/Aturan-Revisi-Tata-Letak.pdf [2026-11-22]. Covers compact .padat controls, one-row actions, RentangTanggal pills, collapsible Statistik folders, Detail/Excel split, Eror/Saldo terms, and the pre-change checklist for API Center Sidiq.
+- Data tarikan (pesanan, klik, iklan, affiliate, saldo lama, log) disimpan 14 hari terakhir WIB, lalu dihapus otomatis. Akun, koneksi, folder, dan pengaturan tidak dihapus. Snapshot saldo terakhir tiap koneksi tetap. [2026-11-22]
+- Figma file for API Center Sidiq UI: https://www.figma.com/design/MK4Q5NcerETdp4s0Jpu957 (fileKey MK4Q5NcerETdp4s0Jpu957). Design direction: warm paper #F7F3EA, teal accent #0F766E, compact one-row actions, pill date range, collapsible cards. [2026-11-22]
